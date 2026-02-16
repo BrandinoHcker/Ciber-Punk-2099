@@ -1,0 +1,105 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.Random;
+
+public class UltraMegaUniverse extends JPanel implements ActionListener, MouseMotionListener {
+
+    static class Particle {
+        double x, y;
+        double vx, vy;
+        float hue;
+
+        Particle(int width, int height, Random r) {
+            x = r.nextInt(width);
+            y = r.nextInt(height);
+            vx = r.nextDouble() * 4 - 2;
+            vy = r.nextDouble() * 4 - 2;
+            hue = r.nextFloat();
+        }
+
+        void update(int width, int height, int mouseX, int mouseY) {
+            double dx = mouseX - x;
+            double dy = mouseY - y;
+            double dist = Math.sqrt(dx*dx + dy*dy);
+
+            if (dist < 150) {
+                vx += dx / 5000;
+                vy += dy / 5000;
+            }
+
+            x += vx;
+            y += vy;
+
+            if (x < 0 || x > width) vx *= -1;
+            if (y < 0 || y > height) vy *= -1;
+
+            hue += 0.005f;
+            if (hue > 1) hue -= 1;
+        }
+
+        void draw(Graphics2D g) {
+            g.setColor(Color.getHSBColor(hue, 1f, 1f));
+            g.fillOval((int)x, (int)y, 6, 6);
+        }
+    }
+
+    private final ArrayList<Particle> particles = new ArrayList<>();
+    private final Timer timer;
+    private int mouseX = 0, mouseY = 0;
+
+    public UltraMegaUniverse() {
+        setBackground(Color.BLACK);
+        addMouseMotionListener(this);
+
+        Random r = new Random();
+        for (int i = 0; i < 1000; i++) {
+            particles.add(new Particle(800, 600, r));
+        }
+
+        timer = new Timer(16, this);
+        timer.start();
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                            RenderingHints.VALUE_ANTIALIAS_ON);
+
+        for (Particle p : particles) {
+            p.draw(g2);
+        }
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        for (Particle p : particles) {
+            p.update(getWidth(), getHeight(), mouseX, mouseY);
+        }
+        repaint();
+    }
+
+    @Override
+    public void mouseMoved(MouseEvent e) {
+        mouseX = e.getX();
+        mouseY = e.getY();
+    }
+
+    @Override
+    public void mouseDragged(MouseEvent e) {
+        mouseMoved(e);
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("ULTRA MEGA CYBER UNIVERSE");
+        UltraMegaUniverse panel = new UltraMegaUniverse();
+        frame.add(panel);
+        frame.setSize(800, 600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+}
